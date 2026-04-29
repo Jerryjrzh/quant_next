@@ -1,0 +1,19 @@
+FROM ubuntu:26.04
+
+# Create user hypnosis
+RUN useradd -m -s /bin/bash hypnosis
+
+# Set workdir
+WORKDIR /home/hypnosis
+
+# Copy source code
+COPY . .
+
+# Change ownership
+RUN chown -R hypnosis:hypnosis /home/hypnosis
+
+# Switch to non-root user
+USER hypnosis
+
+# Default command (optional)
+CMD ["bash"]

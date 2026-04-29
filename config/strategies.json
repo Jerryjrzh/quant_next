@@ -1,0 +1,247 @@
+{
+  "version": "2.0",
+  "last_updated": "2026-04-14T15:30:00Z",
+  "strategies": {
+    "深渊筑底策略_v2.0": {
+      "id": "abyss_bottoming_v2",
+      "name": "深渊筑底策略",
+      "version": "2.0",
+      "enabled": true,
+      "description": "经过测试验证的深渊筑底策略，识别从深度下跌中恢复的股票",
+      "priority": 1,
+      "config": {
+        "long_term_days": 400,
+        "min_drop_percent": 0.4,
+        "price_low_percentile": 0.35,
+        "volume_shrink_threshold": 0.7,
+        "volume_consistency_threshold": 0.3,
+        "volume_analysis_days": 30,
+        "hibernation_days": 40,
+        "hibernation_volatility_max": 0.4,
+        "washout_days": 15,
+        "washout_volume_shrink_ratio": 0.85,
+        "max_rise_from_bottom": 0.18,
+        "liftoff_volume_increase_ratio": 1.15
+      },
+      "risk_level": "medium",
+      "expected_signals_per_day": "5-15",
+      "suitable_market": [
+        "熊市末期",
+        "震荡市"
+      ],
+      "tags": [
+        "深跌",
+        "筑底",
+        "反转",
+        "价值投资"
+      ]
+    },
+    "临界金叉_v1.0": {
+      "id": "pre_cross_v1",
+      "name": "临界金叉",
+      "version": "1.0",
+      "enabled": true,
+      "description": "识别即将形成金叉的股票，提前布局",
+      "priority": 2,
+      "config": {
+        "ma_short": 13,
+        "ma_long": 45,
+        "cross_threshold": 0.02,
+        "volume_increase_ratio": 1.2
+      },
+      "risk_level": "low",
+      "expected_signals_per_day": "10-20",
+      "suitable_market": [
+        "牛市",
+        "震荡市"
+      ],
+      "tags": [
+        "金叉",
+        "趋势",
+        "技术分析"
+      ]
+    },
+    "三重金叉_v1.0": {
+      "id": "triple_cross_v1",
+      "name": "三重金叉",
+      "version": "1.0",
+      "enabled": true,
+      "description": "MA、MACD、KDJ三重金叉共振信号",
+      "priority": 3,
+      "config": {
+        "ma_short": 13,
+        "ma_long": 45,
+        "macd_fast": 12,
+        "macd_slow": 26,
+        "macd_signal": 9,
+        "kdj_k": 27,
+        "kdj_d": 3,
+        "kdj_j": 3
+      },
+      "risk_level": "medium",
+      "expected_signals_per_day": "3-8",
+      "suitable_market": [
+        "牛市",
+        "震荡市上升阶段"
+      ],
+      "tags": [
+        "三重金叉",
+        "共振",
+        "强势"
+      ]
+    },
+    "MACD零轴启动_v1.0": {
+      "id": "macd_zero_axis_v1",
+      "name": "MACD零轴启动",
+      "version": "1.0",
+      "enabled": true,
+      "description": "MACD在零轴附近启动的强势信号",
+      "priority": 4,
+      "config": {
+        "macd_fast": 12,
+        "macd_slow": 26,
+        "macd_signal": 9,
+        "zero_threshold": 0.01,
+        "volume_increase_ratio": 1.3
+      },
+      "risk_level": "medium",
+      "expected_signals_per_day": "5-12",
+      "suitable_market": [
+        "牛市",
+        "震荡市"
+      ],
+      "tags": [
+        "MACD",
+        "零轴",
+        "启动"
+      ]
+    },
+    "周线金叉+日线MA_v1.0": {
+      "id": "weekly_cross_daily_ma_v1",
+      "name": "周线金叉+日线MA",
+      "version": "1.0",
+      "enabled": true,
+      "description": "周线级别金叉配合日线MA确认",
+      "priority": 5,
+      "config": {
+        "weekly_ma_short": 5,
+        "weekly_ma_long": 20,
+        "daily_ma": 13,
+        "confirmation_days": 3
+      },
+      "risk_level": "low",
+      "expected_signals_per_day": "2-5",
+      "suitable_market": [
+        "牛市",
+        "震荡市"
+      ],
+      "tags": [
+        "周线",
+        "金叉",
+        "多周期"
+      ]
+    },
+    "MA13强势回调_v2.0": {
+      "id": "ma13_callback_v2",
+      "name": "MA13强势回调趋势系统",
+      "version": "2.0",
+      "enabled": true,
+      "description": "专为捕捉强势股回调后的精准入场时机设计，结合日线趋势和小时线双模型确认，支持增强筛选和两阶段架构",
+      "priority": 6,
+      "config": {
+        "callback_range": [3, 15],
+        "vol_multiplier": 1.1,
+        "kdj_relay_range": [40, 90],
+        "ma13_tolerance": 0.02,
+        "min_rise_pct": 15,
+        "lookback_days": 60,
+        "hourly_lookback_days": 10,
+        "timeframe": {
+          "day": true,
+          "60min": true
+        },
+        "indicators": {
+          "macd": {
+            "fast": 8,
+            "slow": 21,
+            "signal": 6
+          },
+          "kdj": {
+            "n": 27,
+            "k": 3,
+            "d": 3
+          },
+          "rsi": {
+            "period": 6
+          }
+        },
+        "risk_management": {
+          "stop_loss_pct": 0.03,
+          "hold_days_range": [5, 8],
+          "position_size": {
+            "super_fall": 0.3,
+            "relay": 0.7
+          },
+          "risk_reward_ratio": 2.0
+        },
+        "news_keywords": ["国资", "国际业务", "重组", "并购"],
+        "enhanced_screening": {
+          "use_two_stage_architecture": true,
+          "relaxed_thresholds": {
+            "accumulation_days": 45,
+            "box_volatility_max": 0.25,
+            "pullback_tolerance": 0.03,
+            "min_total_score": 60
+          },
+          "bonus_mechanisms": {
+            "shallow_pullback_bonus": 25,
+            "momentum_bonus_threshold": 10,
+            "markup_phase_bonus": 15,
+            "signal_bonus_per_signal": 2
+          },
+          "stage1_params": {
+            "backtrack_days": 30,
+            "explosion_vol_multiplier": 1.5,
+            "explosion_rise_threshold": 0.15,
+            "pool_qualification_threshold": 70
+          }
+        }
+      },
+      "risk_level": "medium-high",
+      "expected_signals_per_day": "3-10",
+      "suitable_market": [
+        "牛市",
+        "震荡市上升阶段",
+        "强势个股行情"
+      ],
+      "tags": [
+        "MA13",
+        "强势回调",
+        "多时间框架",
+        "小时线确认",
+        "双模型",
+        "增强筛选",
+        "两阶段架构"
+      ]
+    }
+  },
+  "global_settings": {
+    "max_concurrent_strategies": 5,
+    "default_data_length": 500,
+    "enable_parallel_processing": true,
+    "log_level": "INFO",
+    "cache_enabled": true,
+    "cache_ttl": 3600
+  },
+  "market_filters": {
+    "valid_prefixes": {
+      "sh": ["600", "601", "603", "605", "688"],
+      "sz": ["000", "001", "002", "003", "300"],
+      "bj": ["430", "831", "832", "833", "834", "835", "836", "837", "838", "839"]
+    },
+    "exclude_st": true,
+    "exclude_delisted": true,
+    "min_market_cap": 500000000,
+    "min_daily_volume": 10000000
+  }
+}

@@ -1,0 +1,139 @@
+# Docker Compose 配置 - quant_next 量化交易系统
+
+## 使用说明
+
+```bash
+# 启动所有服务
+docker compose up -d
+
+# 查看日志
+docker compose logs -f app
+
+# 停止服务
+docker compose down
+
+# 重启并重建镜像
+docker compose up --build -d
+```
+
+## 环境变量配置
+
+创建 `.env` 文件（从 `.env.example` 复制）：
+
+```bash
+cp .env.example .env
+```
+
+---
+
+version: '3.8'
+
+services:
+  # ── 主应用服务 ───────────────────────────────────────────────
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: quant_next_app
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-5000}:5000"
+    volumes:
+      # 代码热重载（开发模式）
+      - ./app:/home/hypnosis/app
+      - ./config:/home/hypnosis/config
+      - ./data:/home/hypnosis/data
+      - ./logic:/home/hypnosis/logic
+      - ./processing:/home/hypnosis/processing
+      - ./storage:/home/hypnosis/storage
+      - ./tests:/home/hypnosis/tests
+      # 日志持久化
+      - quant_logs:/home/hypnosis/data/logs
+    environment:
+      # Flask 配置
+      FLASK_APP: app/main.py
+      FLASK_ENV: ${FLASK_ENV:-production}
+      FLASK_DEBUG: "${FLASK_DEBUG:-0}"
+      
+      # 应用配置
+      APP_HOST: "0.0.0.0"
+      APP_PORT: "5000"
+      
+      # 数据路径（必须设置）
+      QUANT_DATA_PATH: /data/tdxcfv/drive_c/tc/vipdoc
+      
+      # 日志配置
+      QUANT_LOG_LEVEL: ${QUANT_LOG_LEVEL:-INFO}
+      QUANT_ENABLE_CONSOLE: "true"
+      QUANT_ENABLE_FILE: "true"
+      
+      # Redis 缓存（可选）
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      CACHE_ENABLE_L2: "${CACHE_ENABLE_L2:-false}"
+      
+      # API 认证（生产环境必须设置）
+      API_KEYS: "${API_KEYS:-default-api-key-12345}"
+      JWT_SECRET_KEY: "${JWT_SECRET_KEY:-quant-next-secret-key}"
+      
+      # 数据库配置
+      SQLALCHEMY_DATABASE_URI: "sqlite:////data/screening_jobs.db"
+    depends_on:
+      - redis
+    networks:
+      - quant_network
+
+  # ── Redis 缓存服务（可选）────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: quant_next_redis
+    restart: unless-stopped
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+    networks:
+      - quant_network
+
+  # ── 测试服务（CI/CD）─────────────────────────────────────────
+  test-runner:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: quant_next_test
+    restart: "no"
+    volumes:
+      - ./tests:/home/hypnosis/tests
+      - ./app:/home/hypnosis/app
+      - ./config:/home/hypnosis/config
+      - ./data:/home/hypnosis/data
+      - ./logic:/home/hypnosis/logic
+      - ./processing:/home/hypnosis/processing
+      - ./storage:/home/hypnosis/storage
+    environment:
+      PYTHONPATH: /home/hypnosis
+      QUANT_DATA_PATH: /data/test_data
+      QUANT_LOG_LEVEL: DEBUG
+      QUANT_ENABLE_CONSOLE: "true"
+      QUANT_ENABLE_FILE: "false"
+    command: >
+      bash -c "
+        cd /home/hypnosis && 
+        pip install -q pytest && 
+        python -m pytest tests/ -v --tb=short
+      "
+    networks:
+      - quant_network
+
+# ── 数据卷定义 ────────────────────────────────────────────────
+volumes:
+  redis_data:
+    driver: local
+  quant_logs:
+    driver: local
+
+# ── 网络定义 ──────────────────────────────────────────────────
+networks:
+  quant_network:
+    driver: bridge

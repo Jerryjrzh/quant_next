@@ -1,0 +1,51 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/hypnosis/data/quant_next/venv/lib/python3.14/site-packages/flask/__main__.py", line 3, in <module>
+    main()
+    ~~~~^^
+  File "/home/hypnosis/data/quant_next/venv/lib/python3.14/site-packages/flask/cli.py", line 1131, in main
+    cli.main()
+    ~~~~~~~~^^
+  File "/home/hypnosis/data/quant_next/venv/lib/python3.14/site-packages/click/core.py", line 1435, in main
+    rv = self.invoke(ctx)
+  File "/home/hypnosis/data/quant_next/venv/lib/python3.14/site-packages/click/core.py", line 1902, in invoke
+    return _process_result(sub_ctx.command.invoke(sub_ctx))
+                           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/home/hypnosis/data/quant_next/venv/lib/python3.14/site-packages/click/core.py", line 1298, in invoke
+    return ctx.invoke(self.callback, **ctx.params)
+           ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hypnosis/data/quant_next/venv/lib/python3.14/site-packages/click/core.py", line 853, in invoke
+    return callback(*args, **kwargs)
+  File "/home/hypnosis/data/quant_next/venv/lib/python3.14/site-packages/click/decorators.py", line 93, in new_func
+    return ctx.invoke(f, obj, *args, **kwargs)
+           ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hypnosis/data/quant_next/venv/lib/python3.14/site-packages/click/core.py", line 853, in invoke
+    return callback(*args, **kwargs)
+  File "/home/hypnosis/data/quant_next/venv/lib/python3.14/site-packages/flask/cli.py", line 979, in run_command
+    raise e from None
+  File "/home/hypnosis/data/quant_next/venv/lib/python3.14/site-packages/flask/cli.py", line 963, in run_command
+    app: WSGIApplication = info.load_app()  # pyright: ignore
+                           ~~~~~~~~~~~~~^^
+  File "/home/hypnosis/data/quant_next/venv/lib/python3.14/site-packages/flask/cli.py", line 349, in load_app
+    app = locate_app(import_name, name)
+  File "/home/hypnosis/data/quant_next/venv/lib/python3.14/site-packages/flask/cli.py", line 245, in locate_app
+    __import__(module_name)
+    ~~~~~~~~~~^^^^^^^^^^^^^
+  File "/home/hypnosis/data/quant_next/app/__init__.py", line 73, in <module>
+    app = create_app()
+  File "/home/hypnosis/data/quant_next/app/__init__.py", line 41, in create_app
+    register_blueprints(app)
+    ~~~~~~~~~~~~~~~~~~~^^^^^
+  File "/home/hypnosis/data/quant_next/app/__init__.py", line 53, in register_blueprints
+    from .routes import data_api, screening_api, backtest_api, portfolio_api
+  File "/home/hypnosis/data/quant_next/app/routes/__init__.py", line 1, in <module>
+    from .data_api import data_api
+  File "/home/hypnosis/data/quant_next/app/routes/data_api.py", line 6, in <module>
+    from storage.repository.stock_repo import StockRepository
+  File "/home/hypnosis/data/quant_next/storage/repository/__init__.py", line 1, in <module>
+    from .stock_repo import StockRepository
+  File "/home/hypnosis/data/quant_next/storage/repository/stock_repo.py", line 164
+    """获取 K 线数据并转换为 DataFrame。
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+IndentationError: expected an indented block after function definition on line 163

@@ -1,0 +1,112 @@
+"""
+股票复权处理模块
+
+参考 quant_base 的实现，提供前复权、后复权和不复权的处理。
+"""
+
+import os
+import pandas as pd
+import numpy as np
+from typing import Optional, Literal
+from dataclasses import dataclass
+from pathlib import Path
+
+
+@dataclass
+class AdjustmentConfig:
+    """复权配置"""
+    adjustment_type: Literal['none', 'forward', 'backward', 'auto', 'precise'] = 'forward'
+    include_dividends: bool = True   # 是否包含现金分红
+    include_splits: bool = True      # 是否包含送股/配股
+    cache_enabled: bool = True
+    gbbq_path: Optional[str] = None  # 自定义 gbbq 路径
+
+
+class AdjustmentProcessor:
+        """复权处理器"""
+    
+        def __init__(self, config: Optional[AdjustmentConfig] = None):
+            self.config = config or AdjustmentConfig()
+            self._cache: dict = {}
+            self._gbbq_df: Optional[pd.DataFrame] = None
+    
+        # ── 公开接口 ──────────────────────────────────────────────────────────────
+    def process_data(self, df: pd.DataFrame, stock_code: str = None) -> pd.DataFrame:
+            """
+            对日线 DataFrame 进行复权处理。
+    
+            Args:
+                df        : 日线数据（原始不复权价格），index 为 DatetimeIndex
+                stock_code: 股票代码（如 '600519' 或 'sh600519’）
+    
+            Returns:
+                按 adjustment_type 处理后的 DataFrame，包含 adj_factor 和 is_adjusted 列
+            """
+            if df is None or df.empty:
+                return df
+    
+            # 不复权：直接返回原始数据，adj_factor=1.0, is_adjusted=False
+            if self.config.adjustment_type == 'none':
+                df = df.copy()
+                df['adj_factor'] = 1.0
+                df['is_adjusted'] = False
+                return df
+    
+            if not stock_code:
+                df = df.copy()
+                df['adj_factor'] = 1.0
+                df['is_adjusted'] = False
+                return df
+    
+            # Determine effective adjustment type for auto/precise modes
+            effective_type = self.config.adjustment_type
+            if self.config.adjustment_type == 'auto':
+                xdxr = self._get_xdxr(stock_code)
+                if xdxr.empty:
+                    effective_type = 'none'
+                else:
+                    effective_type = 'forward'  # default to forward when data present
+            elif self.config.adjustment_type == 'precise':
+                effective_type = 'forward'  # precise uses the exact formula (forward)
+    
+            # If after mapping we have none, return raw data
+            if effective_type == 'none':
+                df = df.copy()
+                df['adj_factor'] = 1.0
+                df['is_adjusted'] = False
+                return df
+    
+            cache_key = f"{stock_code}_{effective_type}_{len(df)}"
+            if self.config.cache_enabled and cache_key in self._cache:
+                return self._cache[cache_key].copy()
+    
+            # Temporarily set adjustment type for internal logic
+            original_type = self.config.adjustment_type
+            self.config.adjustment_type = effective_type
+            try:
+                result = self._apply_adjustment(df.copy(), stock_code)
+            finally:
+                self.config.adjustment_type = original_type
+    
+            if self.config.cache_enabled:
+                self._cache[cache_key] = result.copy()
+            return result
+        def clear_cache(self):
+            self._cache.clear()
+            self._gbbq_df = None
+        def get_adjustment_info(self, stock_code: str, df: pd.DataFrame) -> dict:
+            """返回复权信息摘要"""
+            xdxr = self._get_xdxr(stock_code)
+            if not isinstance(df.index, pd.DatetimeIndex):
+                df = df.copy()
+                df.index = pd.to_datetime(df.index)
+            in_range = xdxr[
+                (xdxr['date'] >= df.index.min()) &
+                (xdxr['date'] <= df.index.max())
+            ] if not xdxr.empty else pd.DataFrame()
+            return {
+                'adjustment_type': self.config.adjustment_type,
+                'note': 'TDX .day files store forward-adjusted prices natively',
+                'xdxr_count': len(in_range),
+                'xdxr_dates': in_range['date'].dt.strftime('%Y-%m-%d').tolist() if not in_range.empty else []
+            }

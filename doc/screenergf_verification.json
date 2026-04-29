@@ -1,0 +1,37 @@
+{
+  "scan_summary": {
+    "total_scanned": 3,
+    "passed_count": 0,
+    "pass_rate": 0.0,
+    "scan_timestamp": "2026-04-14T20:25:27.795191"
+  },
+  "results": [
+    {
+      "symbol": "000034",
+      "signal_date": null,
+      "total_signals": 0,
+      "win_rate": "0.0%",
+      "avg_max_profit": "0.0%",
+      "avg_max_drawdown": "0.0%",
+      "avg_days_to_peak": "0.0 \u5929"
+    },
+    {
+      "symbol": "600519",
+      "signal_date": null,
+      "total_signals": 0,
+      "win_rate": "0.0%",
+      "avg_max_profit": "0.0%",
+      "avg_max_drawdown": "0.0%",
+      "avg_days_to_peak": "0.0 \u5929"
+    },
+    {
+      "symbol": "000001",
+      "signal_date": null,
+      "total_signals": 0,
+      "win_rate": "0.0%",
+      "avg_max_profit": "0.0%",
+      "avg_max_drawdown": "0.0%",
+      "avg_days_to_peak": "0.0 \u5929"
+    }
+  ]
+}

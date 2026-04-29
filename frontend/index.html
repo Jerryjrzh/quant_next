@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>quant_next - 量化交易系统</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.min.js"></script>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --border: #e2e8f0;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), #1d4ed8);
+            color: white;
+            padding: 24px 0;
+            margin-bottom: 24px;
+        }
+
+        .header-content { display: flex; justify-content: space-between; align-items: center; }
+
+        h1 { font-size: 28px; font-weight: 700; }
+
+        nav { display: flex; gap: 16px; }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            transition: background 0.2s;
+        }
+
+        nav a:hover, nav a.active { background: rgba(255,255,255,0.2); }
+
+        .section { margin-bottom: 32px; }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            padding-left: 4px;
+            border-left: 3px solid var(--primary);
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+
+        .stat-card { text-align: center; }
+
+        .stat-value { font-size: 24px; font-weight: 700; color: var(--primary); }
+
+        .stat-label { font-size: 14px; color: #64748b; margin-top: 4px; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid var(--border); }
+
+        th { background: #f1f5f9; font-weight: 600; }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-success { background: #d1fae5; color: var(--success); }
+        .badge-warning { background: #fef3c7; color: var(--warning); }
+        .badge-danger { background: #fee2e2; color: var(--danger); }
+
+        .chart-container { height: 400px; margin-top: 16px; }
+
+        .loading { text-align: center; padding: 40px; color: #64748b; }
+
+        .error-message {
+            background: #fee2e2;
+            border: 1px solid var(--danger);
+            color: var(--danger);
+            padding: 12px;
+            border-radius: 4px;
+            margin-bottom: 16px;
+        }
+
+        .form-group { margin-bottom: 16px; }
+
+        label { display: block; font-weight: 600; margin-bottom: 8px; }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        button {
+            background: var(--primary);
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 4px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        button:hover { opacity: 0.9; }
+
+        .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+
+        .tab {
+            padding: 8px 16px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            cursor: pointer;
+            background: white;
+        }
+
+        .tab.active { background: var(--primary); color: white; border-color: var(--primary); }
+    </style>
+</head>
+<body>
+<header>
+<div class="container header-content">
+<h1>quant_next 量化交易系统</h1>
+<nav>
+<a href="#dashboard" class="active">Dashboard</a>
+<a href="#stocks">股票列表</a>
+<a href="#screening">筛选结果</a>
+<a href="#backtest">回测报告</a>
+<a href="#charts">图表分析</a>
+</nav>
+</div>
+</header>
+
+<div class="container">
+
+<!-- Dashboard Section -->
+<section id="dashboard" class="section">
+<h2 class="section-title">系统概览</h2>
+<div class="grid-3">
+<div class="card stat-card">
+<div class="stat-value" id="stock-count">-</div>
+<div class="stat-label">股票总数</div>
+</div>
+<div class="card stat-card">
+<div class="stat-value" id="strategy-count">6</div>
+<div class="stat-label">策略数量</div>
+</div>
+<div class="card stat-card">
+<div class="stat-value" id="api-status">OK</div>
+<div class="stat-label">API状态</div>
+</div>
+</div>
+
+<div class="card">
+<h3 style="margin-bottom: 16px;">策略配置概览</h3>
+<div id="strategies-list"></div>
+</div>
+</section>
+
+<!-- Stocks Section -->
+<section id="stocks" class="section">
+<h2 class="section-title">股票列表</h2>
+<div class="card">
+<div class="form-group">
+<label>市场过滤</label>
+<select id="market-filter">
+<option value="all">全部</option>
+<option value="sh">上海 (600/688)</option>
+<option value="sz">深圳 (000/300)</option>
+</select>
+</div>
+<div class="form-group">
+<label>最小市值 (亿元)</label>
+<input type="number" id="min-cap" placeholder="500" value="500">
+</div>
+<button onclick="loadStocks()">加载股票列表</button>
+</div>
+
+<div id="stocks-table-container" class="card"></div>
+</section>
+
+<!-- Screening Section -->
+<section id="screening" class="section">
+<h2 class="section-title">筛选任务</h2>
+<div class="card">
+<h3 style="margin-bottom: 16px;">提交筛选任务</h3>
+<div class="form-group">
+<label>策略名称</label>
+<select id="strategy-select">
+<option value="abyss_v2">深渊筑底 V2</option>
+<option value="ma13_short">MA13短线</option>
+</select>
+</div>
+<div class="form-group">
+<label>筛选模式</label>
+<select id="screening-mode">
+<option value="weighted">加权评分</option>
+<option value="and">AND逻辑</option>
+<option value="or">OR逻辑</option>
+</select>
+</div>
+<button onclick="submitScreening()">提交筛选任务</button>
+</div>
+
+<div id="screening-results-container" class="card"></div>
+</section>
+
+<!-- Backtest Section -->
+<section id="backtest" class="section">
+<h2 class="section-title">回测报告</h2>
+<div class="card">
+<h3 style="margin-bottom: 16px;">提交回测任务</h3>
+<div class="form-group">
+<label>策略名称</label>
+<select id="backtest-strategy">
+<option value="abyss_v2">深渊筑底 V2</option>
+<option value="ma13_short">MA13短线</option>
+</select>
+</div>
+<div class="form-group">
+<label>开始日期</label>
+<input type="date" id="backtest-start" value="2024-01-01">
+</div>
+<div class="form-group">
+<label>结束日期</label>
+<input type="date" id="backtest-end" value="2024-06-30">
+</div>
+<button onclick="submitBacktest()">提交回测任务</button>
+</div>
+
+<div id="backtest-results-container" class="card"></div>
+</section>
+
+<!-- Charts Section -->
+<section id="charts" class="section">
+<h2 class="section-title">K线图表分析</h2>
+<div class="card">
+<div class="form-group">
+<label>股票代码</label>
+<input type="text" id="chart-symbol" placeholder="sh600519" value="sh600519">
+</div>
+<button onclick="loadChart()">加载K线图</button>
+</div>
+
+<div class="card">
+<div class="chart-container">
+<canvas id="price-chart"></canvas>
+</div>
+</div>
+</section>
+
+</div>
+
+<script>
+const API_BASE = 'http://localhost:5000/api/v1';
+
+async function checkAPIHealth() {
+try {
+const response = await fetch(`${API_BASE}/screening/health`);
+const data = await response.json();
+document.getElementById('api-status').textContent = data.status || 'OK';
+} catch (e) {
+document.getElementById('api-status').textContent = 'ERROR';
+document.getElementById('api-status').style.color = '#ef4444';
+}
+}
+
+async function loadStocks() {
+const market = document.getElementById('market-filter').value;
+const minCap = document.getElementById('min-cap').value || 500;
+
+try {
+const response = await fetch(`${API_BASE}/data/stocks?page=1&per_page=20&market=${market}&min_cap=${minCap}`);
+const data = await response.json();
+
+if (data.code === 404) {
+document.getElementById('stocks-table-container').innerHTML = '<div class="error-message">数据API端点未找到，请检查后端配置</div>';
+return;
+}
+
+document.getElementById('stock-count').textContent = data.total || '-';
+
+let html = '<table><thead><tr><th>代码</th><th>名称</th><th>市值(亿)</th><th>状态</th></tr></thead><tbody>';
+(data.stocks || []).forEach(stock => {
+html += `<tr><td>${stock.symbol}</td><td>${stock.name || '-'}</td><td>${(stock.market_cap/1e8).toFixed(2)}</td><td><span class="badge badge-success">活跃</span></td></tr>`;
+});
+html += '</tbody></table>';
+
+document.getElementById('stocks-table-container').innerHTML = html;
+} catch (e) {
+document.getElementById('stocks-table-container').innerHTML = '<div class="error-message">API请求失败: ' + e.message + '</div>';
+}
+}
+
+async function submitScreening() {
+const strategy = document.getElementById('strategy-select').value;
+const mode = document.getElementById('screening-mode').value;
+
+try {
+const response = await fetch(`${API_BASE}/screening/submit`, {
+method: 'POST',
+headers: {'Content-Type': 'application/json'},
+body: JSON.stringify({mode, strategy})
+});
+const data = await response.json();
+
+if (data.job_id) {
+document.getElementById('screening-results-container').innerHTML = '<div class="loading">任务提交成功，job_id: ' + data.job_id + '</div>';
+setTimeout(() => checkScreeningStatus(data.job_id), 2000);
+} else {
+document.getElementById('screening-results-container').innerHTML = '<div class="error-message">' + (data.error || '提交失败') + '</div>';
+}
+} catch (e) {
+document.getElementById('screening-results-container').innerHTML = '<div class="error-message">API请求失败</div>';
+}
+}
+
+async function checkScreeningStatus(jobId) {
+try {
+const response = await fetch(`${API_BASE}/screening/status/${jobId}`);
+const data = await response.json();
+document.getElementById('screening-results-container').innerHTML = '<div class="card">任务状态: ' + (data.status || 'processing') + '</div>';
+} catch (e) {
+// 忽略错误，继续等待
+}
+}
+
+async function submitBacktest() {
+const strategy = document.getElementById('backtest-strategy').value;
+const startDate = document.getElementById('backtest-start').value;
+const endDate = document.getElementById('backtest-end').value;
+
+try {
+const response = await fetch(`${API_BASE}/backtest/submit`, {
+method: 'POST',
+headers: {'Content-Type': 'application/json'},
+body: JSON.stringify({strategy, start_date: startDate, end_date: endDate})
+});
+const data = await response.json();
+
+if (data.job_id) {
+document.getElementById('backtest-results-container').innerHTML = '<div class="loading">回测任务提交成功，job_id: ' + data.job_id + '</div>';
+setTimeout(() => checkBacktestStatus(data.job_id), 5000);
+} else {
+document.getElementById('backtest-results-container').innerHTML = '<div class="error-message">' + (data.error || '提交失败') + '</div>';
+}
+} catch (e) {
+document.getElementById('backtest-results-container').innerHTML = '<div class="error-message">API请求失败</div>';
+}
+}
+
+async function checkBacktestStatus(jobId) {
+try {
+const response = await fetch(`${API_BASE}/backtest/results/${jobId}`);
+const data = await response.json();
+
+let html = '<div class="card"><h3>回测报告</h3><div class="grid-3">';
+if (data.metrics) {
+html += `<div class="stat-card"><div class="stat-value">${(data.metrics.sharpe || 0).toFixed(2)}</div><div class="stat-label">夏普比率</div></div>`;
+html += `<div class="stat-card"><div class="stat-value">${(data.metrics.max_drawdown || 0).toFixed(1)}%</div><div class="stat-label">最大回撤</div></div>`;
+html += `<div class="stat-card"><div class="stat-value">${(data.metrics.win_rate || 0).toFixed(1)}%</div><div class="stat-label">胜率</div></div>`;
+}
+html += '</div></div>';
+
+document.getElementById('backtest-results-container').innerHTML = html;
+} catch (e) {
+// 忽略错误，继续等待
+}
+}
+
+async function loadChart() {
+const symbol = document.getElementById('chart-symbol').value;
+
+try {
+const response = await fetch(`${API_BASE}/data/stocks/${symbol}/bars?period=daily&limit=60`);
+const data = await response.json();
+
+if (data.data) {
+const labels = data.meta.start ? [] : []; // 需要日期数据
+// 使用记录中的日期作为标签
+const dates = data.data.map(d => d.date || d.index);
+const prices = data.data.map(c => c.close);
+
+const ctx = document.getElementById('price-chart').getContext('2d');
+new Chart(ctx, {
+type: 'line',
+data: {
+labels: dates.slice(-60),
+datasets: [{
+label: '收盘价',
+data: prices.slice(-60),
+borderColor: '#2563eb',
+backgroundColor: 'rgba(37, 99, 235, 0.1)',
+fill: true,
+tension: 0.1
+}]
+},
+options: {
+responsive: true,
+maintainAspectRatio: false,
+plugins: {
+title: { display: true, text: symbol + ' - K线走势' }
+}
+}
+});
+} else {
+document.getElementById('price-chart').parentElement.innerHTML = '<div class="error-message">K线数据未找到</div>';
+}
+} catch (e) {
+document.getElementById('price-chart').parentElement.innerHTML = '<div class="error-message">API请求失败</div>';
+}
+}
+
+// 初始化
+checkAPIHealth();
+loadStocks();
+</script>
+</body>
+</html>
